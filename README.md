@@ -60,8 +60,18 @@ python3 build.py
 
 The build needs the Liberation Sans fonts. Set `FONT_DIR` if they are not in `/usr/share/fonts/truetype/liberation`. The tests also need Node.js.
 
+## Names in the code
+
+The program's own functions and objects start with `arcandra`, such as `arcandraEngine` and `arcandraCompute`. Engineering symbols (`D`, `d`, `beta`, `C`) keep their usual names. Do not rename the field names inside saved `.json` files, such as `qmax` or `bore`, because older files would no longer open correctly.
+
 ## Disclaimer
 
 This is an engineering aid with no warranty. Check every result against the current edition of the standard before you buy or install a plate. This project is not affiliated with or endorsed by ISO, AGA, API or any other standards body.
 
-Third-party software and fonts are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+## Licence
+
+Copyright (C) 2026 arcandra
+
+This program is free software under the [GNU General Public License, version 3](LICENSE) (SPDX: GPL-3.0-only). You can use, change and share it. If you share a changed version, you must share its source code under the same licence.
+
+The bundled PDF library (MIT) and font (SIL Open Font License 1.1) keep their own licences. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -1,10 +1,11 @@
+/* Copyright (C) 2026 arcandra. SPDX-License-Identifier: GPL-3.0-only */
 /* ===== Reference pages: parameters and standards ===== */
 // [symbol, name, meaning and how it is used, field ids whose present value is shown, or a function of the result]
 const sb = (a, b) => `${a}<sub>${b}</sub>`;
-const PARAMS = [
+const arcandraParameters = [
   ['Process conditions', [
     [sb('P', 1), 'Upstream pressure', 'Static pressure at the upstream tap. It is converted to absolute pressure, then used for gas or steam density and for the expansion factor.', 'p'],
-    [sb('P', 2), 'Downstream pressure', 'Pressure after recovery, about 6 pipe diameters after the plate. For a restriction orifice you enter it. For a flow orifice it is the upstream pressure less the permanent loss.', r => pU(r.ro ? r.max.p2 : R.p1 - r.max.loss)],
+    [sb('P', 2), 'Downstream pressure', 'Pressure after recovery, about 6 pipe diameters after the plate. For a restriction orifice you enter it. For a flow orifice it is the upstream pressure less the permanent loss.', r => pU(r.ro ? r.max.p2 : arcandraResult.p1 - r.max.loss)],
     [sb('T', 1), 'Flowing temperature', 'Fluid temperature at the plate. It sets gas and steam density, and the thermal growth of the pipe and the bore.', 't'],
     [sb('P', 'atm'), 'Atmospheric pressure', 'Site barometric pressure. It is added to gauge pressures. Lower it for sites at altitude.', 'patm'],
     ['ΔP', 'Differential pressure', 'Pressure difference between the two taps at maximum flow. This is normally the transmitter range. A higher ΔP gives a smaller bore and more pressure loss. For a restriction orifice this is the total drop from P₁ to P₂.', 'dp'],
@@ -18,7 +19,7 @@ const PARAMS = [
     ['κ', 'Isentropic exponent', 'Gas and steam. Used in the expansion factor. A liquid does not need it.', { gas: 'kG', steam: 'kS' }],
     ['μ', 'Dynamic viscosity', 'Used in the Reynolds number. It has a small effect on the bore at high Reynolds numbers.', { liquid: 'muL', gas: 'muG', steam: 'muS' }],
     [sb('P', 'v'), 'Vapour pressure', 'Liquid only, optional. The sheet warns when the downstream pressure falls to this value, because the liquid can flash. For a restriction orifice it also sets the cavitation and choked flow checks.', { liquid: 'pv' }],
-    [sb('P', 'c'), 'Critical pressure', 'Liquid through a restriction orifice only, optional. It refines the choked flow limit.', () => isRO() && S.v.phase === 'liquid' ? showU('pc') : 'Not used']]],
+    [sb('P', 'c'), 'Critical pressure', 'Liquid through a restriction orifice only, optional. It refines the choked flow limit.', () => isRO() && arcandraState.v.phase === 'liquid' ? showU('pc') : 'Not used']]],
   ['Pipe and plate', [
     ['D', 'Pipe inside diameter', 'Taken from the pipe size and schedule at 20 °C, then corrected to the flowing temperature. Use the measured diameter if you have it.', 'id'],
     ['d', 'Orifice bore', 'Diameter of the hole. The value at 20 °C is the one to machine. The value at flowing temperature is used in the equations.', 'bore'],
@@ -26,7 +27,7 @@ const PARAMS = [
     ['E', 'Plate thickness', 'Overall thickness of the plate. The suggested value depends on pipe size only. Check bending for a high ΔP.', 'te'],
     ['e', 'Edge thickness', 'Length of the straight cylindrical part of the bore. If E is larger than e, the downstream side is bevelled.', 'ee'],
     ['Taps', 'Pressure tap position', 'Flange taps are 25.4 mm (1 in) from each plate face. Corner taps are at the plate faces. D and D/2 taps are one diameter upstream and half a diameter downstream.', null],
-    ['Plate', 'Thin or thick plate', 'Restriction orifice only. A thin, sharp-edged plate suits most services. A thick, square-edged plate is 1 to 7 bores thick. In gas it chokes at the critical pressure ratio, so the flow then depends only on the upstream pressure.', () => isRO() ? S.v.rp === 'thick' ? 'Thick, square edge' : 'Thin, sharp edge' : 'Not used'],
+    ['Plate', 'Thin or thick plate', 'Restriction orifice only. A thin, sharp-edged plate suits most services. A thick, square-edged plate is 1 to 7 bores thick. In gas it chokes at the critical pressure ratio, so the flow then depends only on the upstream pressure.', () => isRO() ? arcandraState.v.rp === 'thick' ? 'Thick, square edge' : 'Thin, sharp edge' : 'Not used'],
     [sb('d', 'k'), 'Drain or vent hole', 'Small hole near the pipe wall. A drain hole at the bottom lets liquid pass in gas or steam. A vent hole at the top lets gas pass in a liquid. The bore is made slightly smaller to allow for the flow through it. Use it only when needed, because it adds uncertainty. The angle between the taps and the hole also has a small effect.', 'hole'],
     ['Class', 'Flange class', 'ASME pressure class of the orifice flanges. It is stamped on the tab handle. The sheet does not check its pressure rating and it does not change the bore.', 'fc'],
     ['Angle', 'Tap direction on a horizontal pipe', 'Gas: top side. Liquid: side of the pipe, not more than 45° below horizontal. Steam: on the horizontal centreline. It does not change the calculated bore. See the Standards page.', 'angle']]],
@@ -36,11 +37,11 @@ const PARAMS = [
     ['ε, Y', 'Expansibility or expansion factor', 'Corrects for the drop in gas density through the bore. It is 1 for a liquid. ISO writes ε and AGA writes Y.', r => r.max.eps.toFixed(5)],
     [sb('E', 'v'), 'Velocity of approach factor', 'Accounts for the velocity of the fluid already moving in the pipe.', r => r.E.toFixed(5)],
     [sb('Re', 'D'), 'Pipe Reynolds number', 'Ratio of inertia to viscous forces in the pipe. Below the minimum of the standard, the coefficient is not reliable.', r => Math.round(r.max.Re).toLocaleString('en-US')],
-    ['Δϖ', 'Permanent pressure loss', 'Pressure that is not recovered downstream of the plate. It is an energy cost for the process.', r => `${sig(U('dp', S.u.dp, r.max.loss), 4)} ${S.u.dp}`],
-    [sb('P', 'min'), 'Lowest pressure', 'Pressure at the narrowest point of the jet, just after the plate. For a flow orifice the sheet uses the downstream tap pressure. For a restriction orifice it is an estimate.', r => pU(Math.max(0, r.ro ? r.max.pmin : R.p1 - r.max.dp))],
+    ['Δϖ', 'Permanent pressure loss', 'Pressure that is not recovered downstream of the plate. It is an energy cost for the process.', r => `${sig(U('dp', arcandraState.u.dp, r.max.loss), 4)} ${arcandraState.u.dp}`],
+    [sb('P', 'min'), 'Lowest pressure', 'Pressure at the narrowest point of the jet, just after the plate. For a flow orifice the sheet uses the downstream tap pressure. For a restriction orifice it is an estimate.', r => pU(Math.max(0, r.ro ? r.max.pmin : arcandraResult.p1 - r.max.dp))],
     [sb('q', 'm'), 'Mass flow', 'Basis of every calculation in this sheet. Volume flows are converted to mass first.', r => `${sig(r.max.qm * 3600)} kg/h`]]]
 ];
-const FORMULAS = [
+const arcandraFormulas = [
   ['Mass flow', `${sb('q', 'm')} = C · ${sb('E', 'v')} · ε · (π/4) · d² · √(2 · ΔP · ρ)`],
   ['Velocity of approach', `${sb('E', 'v')} = 1 / √(1 − β⁴)`],
   ['Reynolds number', `${sb('Re', 'D')} = 4 · ${sb('q', 'm')} / (π · μ · D)`],
@@ -51,7 +52,7 @@ const FORMULAS = [
 ];
 const isoC = `C = 0.5961 + 0.0261β² − 0.216β⁸ + 0.000521(10⁶β/${sb('Re', 'D')})<sup>0.7</sup> + (0.0188 + 0.0063A)β<sup>3.5</sup>(10⁶/${sb('Re', 'D')})<sup>0.3</sup> + (0.043 + 0.080e<sup>−10L₁</sup> − 0.123e<sup>−7L₁</sup>)(1 − 0.11A)β⁴/(1 − β⁴) − 0.031(M₂ − 0.8M₂<sup>1.1</sup>)β<sup>1.3</sup>`;
 const agaC = `${sb('C', 'd')} = 0.5961 + 0.0291β² − 0.2290β⁸ + 0.003(1 − β)M₁ + (0.0433 + 0.0712e<sup>−8.5L</sup> − 0.1145e<sup>−6L</sup>)(1 − 0.23A)B − 0.0116(M₂ − 0.52M₂<sup>1.3</sup>)β<sup>1.1</sup>(1 − 0.14A) + 0.000511(10⁶β/${sb('Re', 'D')})<sup>0.7</sup> + (0.0210 + 0.0049A)β⁴(10⁶/${sb('Re', 'D')})<sup>0.35</sup>`;
-const COMPARE = [
+const arcandraCompare = [
   ['Usual use', 'Liquids, gases and steam, worldwide', 'Natural gas and related hydrocarbon fluids, common in North America and in gas sales metering'],
   ['Document', 'ISO 5167-2, orifice plates, used with ISO 5167-1, general principles', 'AGA Report No. 3, the same document as API MPMS Chapter 14.3'],
   ['Pressure taps', 'Flange, corner, or D and D/2', 'Flange only'],
@@ -65,13 +66,13 @@ const COMPARE = [
   ['Reference temperature', '20 °C', '68 °F (20 °C)'],
   ['Uncertainty of C', 'Calculated: 0.5 % for β from 0.2 to 0.6, larger outside that range', 'Not calculated by this sheet. See API MPMS 14.3 Part 1']
 ];
-const PAGES = {
-  param: `<fieldset><legend>Parameters used in the calculation</legend><p>The last column shows the values in your current calculation.</p>${PARAMS.map(([h, rows], g) => `<h2>${h}</h2><table class="ref"><thead><tr><th scope="col">Symbol</th><th scope="col">Parameter</th><th scope="col">Meaning and use</th><th scope="col">Current value</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td class="sy">${r[0]}</td><th scope="row">${r[1]}</th><td>${r[2]}</td><td class="now" id="pv-${g}-${i}"></td></tr>`).join('')}</tbody></table>`).join('')}</fieldset>
-<fieldset><legend>Main equations</legend><dl class="eq">${FORMULAS.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p>C depends on the Reynolds number, and the Reynolds number depends on the flow. The sheet therefore repeats the calculation until C stops changing. The equations for C and for the expansion factor are on the Standards page.</p></fieldset>`,
+const arcandraPages = {
+  param: `<fieldset><legend>Parameters used in the calculation</legend><p>The last column shows the values in your current calculation.</p>${arcandraParameters.map(([h, rows], g) => `<h2>${h}</h2><table class="ref"><thead><tr><th scope="col">Symbol</th><th scope="col">Parameter</th><th scope="col">Meaning and use</th><th scope="col">Current value</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td class="sy">${r[0]}</td><th scope="row">${r[1]}</th><td>${r[2]}</td><td class="now" id="pv-${g}-${i}"></td></tr>`).join('')}</tbody></table>`).join('')}</fieldset>
+<fieldset><legend>Main equations</legend><dl class="eq">${arcandraFormulas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p>C depends on the Reynolds number, and the Reynolds number depends on the flow. The sheet therefore repeats the calculation until C stops changing. The equations for C and for the expansion factor are on the Standards page.</p></fieldset>`,
   std: `<fieldset><legend>Standards used</legend><p id="stdnow"></p>
 <h2>ISO 5167</h2><p>ISO 5167 is the international standard for flow measurement with pressure differential devices in full circular pipes. Part 1 gives the general principles. Part 2 covers orifice plates and is the part used here. The current edition of Part 2 is from 2022. The flow must be single phase, subsonic through the plate, and not pulsating.</p>
 <h2>AGA 3</h2><p>AGA Report No. 3 covers concentric, square-edged orifice meters with flange taps. It is also published as API MPMS Chapter 14.3. Part 1 gives the general equations, Part 2 the installation requirements, and Part 3 the natural gas applications. The 2012 edition of Part 1 introduced a new expansion factor. This sheet uses it by default, and you can select the earlier Buckingham equation for existing installations.</p>
-<h2>Comparison and limits checked by this sheet</h2><table class="ref cmp"><thead><tr><th scope="col">Item</th><th scope="col">ISO 5167</th><th scope="col">AGA 3</th></tr></thead><tbody>${COMPARE.map(r => `<tr><th scope="row">${r[0]}</th><td data-l="ISO 5167">${r[1]}</td><td data-l="AGA 3">${r[2]}</td></tr>`).join('')}</tbody></table></fieldset>
+<h2>Comparison and limits checked by this sheet</h2><table class="ref cmp"><thead><tr><th scope="col">Item</th><th scope="col">ISO 5167</th><th scope="col">AGA 3</th></tr></thead><tbody>${arcandraCompare.map(r => `<tr><th scope="row">${r[0]}</th><td data-l="ISO 5167">${r[1]}</td><td data-l="AGA 3">${r[2]}</td></tr>`).join('')}</tbody></table></fieldset>
 <fieldset><legend>Restriction orifice</legend><p>A restriction orifice drops pressure or limits flow. It has no taps or transmitter. ISO 5167 and AGA 3 do not cover its sizing, so this sheet uses these published methods. The pressure drop is the total drop from ${sb('P', 1)} to ${sb('P', 2)}, after recovery.</p>
 <table class="ref cmp"><thead><tr><th scope="col">Case</th><th scope="col">Method</th><th scope="col">Limits</th></tr></thead><tbody>
 <tr><th scope="row">Thin plate, liquid</th><td data-l="Method">C and the ratio of permanent loss to jet pressure drop from ISO 5167-2, with the flange tap equation</td><td data-l="Limits">An estimate outside the ISO 5167-2 range of β, pipe size and bore</td></tr>
@@ -98,11 +99,11 @@ const PAGES = {
 <h2>Expansion factor for gas and steam</h2><dl class="eq"><div><dt>ISO 5167-2</dt><dd>ε = 1 − (0.351 + 0.256β⁴ + 0.93β⁸)[1 − (${sb('p', 2)}/${sb('p', 1)})<sup>1/κ</sup>]</dd></div><div><dt>AGA 3, 2012</dt><dd>Y = 1 − (0.3625 + 0.1027β⁴ + 1.1320β⁸)[1 − (1 − x)<sup>1/κ</sup>]</dd></div><div><dt>AGA 3, Buckingham 1990</dt><dd>Y = 1 − (0.41 + 0.35β⁴) · x/κ</dd></div></dl><p>x is ΔP divided by the absolute upstream pressure.</p></fieldset>
 <fieldset><legend>Other references and what is not checked</legend><p>Steam density, viscosity and isentropic exponent come from the IAPWS-IF97 steam tables and the IAPWS 2008 viscosity equation. Pipe dimensions follow ASME B36.10M and B36.19M. The permanent pressure loss uses the ISO 5167-2 equation for both standards.</p><p>This sheet does not check upstream and downstream straight lengths, flow conditioners, pipe roughness, plate flatness or plate bending. Check these against your own copy of the standard. This page is a summary and does not replace it.</p></fieldset>`
 };
-function paintPages() {
-  PARAMS.forEach(([, rows], g) => rows.forEach((r, i) => { let v = r[3], t = '—'; if (v === 'fc') t = 'Class ' + S.v.fc; else if (v === 'hole') t = isRO() ? 'Not used' : S.v.hole === 'none' ? 'None' : `${S.v.hole === 'drain' ? 'Drain' : 'Vent'}, ${showU('dk')}`; else if (v === 'angle') t = isRO() ? 'Not used' : { gas: 'Top side', liquid: 'Up to 45° below horizontal', steam: 'Horizontal centreline' }[S.v.phase]; else if (typeof v === 'function') t = R.res ? v(R.res) : '—'; else if (v) { if (typeof v === 'object') v = v[S.v.phase]; t = v ? showU(v) : 'Not used'; if (r[3] === 'qnorm') t = [showU('qnorm'), showU('qmin')].join(', '); } else t = r[0] === 'α' ? `${MATS[S.v.pm][0]}, ${MATS[S.v.om][0]}` : isRO() ? 'Not used' : TAPN[tapsOf(S.v)]; $(`pv-${g}-${i}`).textContent = t; }));
-  $('stdnow').textContent = isRO() ? 'Your current calculation is a restriction orifice. See the Restriction orifice section for its method.' : `Your current calculation uses ${S.v.std === 'iso' ? 'ISO 5167' : 'AGA 3'}. You can change it under Calculation basis.`;
+function arcandraPaintPages() {
+  arcandraParameters.forEach(([, rows], g) => rows.forEach((r, i) => { let v = r[3], t = '—'; if (v === 'fc') t = 'Class ' + arcandraState.v.fc; else if (v === 'hole') t = isRO() ? 'Not used' : arcandraState.v.hole === 'none' ? 'None' : `${arcandraState.v.hole === 'drain' ? 'Drain' : 'Vent'}, ${showU('dk')}`; else if (v === 'angle') t = isRO() ? 'Not used' : { gas: 'Top side', liquid: 'Up to 45° below horizontal', steam: 'Horizontal centreline' }[arcandraState.v.phase]; else if (typeof v === 'function') t = arcandraResult.res ? v(arcandraResult.res) : '—'; else if (v) { if (typeof v === 'object') v = v[arcandraState.v.phase]; t = v ? showU(v) : 'Not used'; if (r[3] === 'qnorm') t = [showU('qnorm'), showU('qmin')].join(', '); } else t = r[0] === 'α' ? `${arcandraMaterials[arcandraState.v.pm][0]}, ${arcandraMaterials[arcandraState.v.om][0]}` : isRO() ? 'Not used' : TAPN[tapsOf(arcandraState.v)]; $(`pv-${g}-${i}`).textContent = t; }));
+  $('stdnow').textContent = isRO() ? 'Your current calculation is a restriction orifice. See the Restriction orifice section for its method.' : `Your current calculation uses ${arcandraState.v.std === 'iso' ? 'ISO 5167' : 'AGA 3'}. You can change it under Calculation basis.`;
 }
-function view() {
+function arcandraView() {
   const v = { parameters: 'param', standards: 'std' }[location.hash.slice(1)] || 'calc';
   for (const k of ['calc', 'param', 'std']) { $('v-' + k).hidden = k !== v; const a = $('n-' + k); if (k === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   $('key').classList.toggle('off', v !== 'calc');

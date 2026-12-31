@@ -1,8 +1,11 @@
 <!DOCTYPE html>
+<!-- Orifice Plate Sizing Sheet. Copyright (C) 2026 arcandra. SPDX-License-Identifier: GPL-3.0-only
+     Source: https://github.com/arcandra/orifice-sizing -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Orifice Plate Sizing Sheet</title>
+<meta name="author" content="arcandra">
 <meta name="description" content="Orifice plate sizing calculator for flow orifices to ISO 5167 and AGA 3, and for restriction orifices.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -80,7 +83,7 @@ input:not([type=radio]):not([type=file]),select,textarea{font-size:16px;height:4
 <div class="col c3"><fieldset><legend>Orifice plate</legend><div class="pic"><svg id="sec" viewBox="0 0 460 330" role="img"></svg><svg id="front" viewBox="0 0 300 330" role="img" aria-label="Upstream view of the orifice plate with the stamped tab handle, and the stamp text enlarged beside it"></svg></div><p class="cap" id="piccap">Bore, pipe and wall are drawn in proportion. Plate thickness is enlarged. Tap direction is for a horizontal pipe.</p></fieldset>
 <fieldset><legend>Pressure along the pipe</legend><div class="pic" id="pc-box" style="display:block"><svg id="crv" viewBox="0 0 760 290" role="img"></svg></div><p class="cap"><span id="crvcap"></span> The curve between the marked points shows the typical shape, and its position along the pipe is approximate. The pressure scale does not start at zero.</p></fieldset>
 <fieldset><legend>Performance and limits</legend><span class="stat"></span><table id="flows"></table><ul id="chk"></ul><p class="cap">Not checked: upstream straight lengths, pipe roughness, plate bending and the pressure rating of the flange class. Verify these against the standard.</p></fieldset></div>
-</div></form></div><div id="v-param" hidden></div><div id="v-std" hidden></div></main>
+</div></form></div><div id="v-param" hidden></div><div id="v-std" hidden></div><p class="cap" id="legal">© 2026 arcandra. Free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL version 3</a>, with no warranty. <a href="https://github.com/arcandra/orifice-sizing">Source code</a></p></main>
 <div id="key"><span id="kv"></span><span id="kb"></span><span class="stat"></span></div>
 <dialog id="hist" aria-labelledby="ht"><h2 id="ht">Calculation history</h2><div class="db"><input id="q" type="search" placeholder="Search tag, service, name or date" aria-label="Search history"><ul id="hl"></ul><p class="cap" id="where"></p><div class="tools"><button id="h-exp" type="button">Export backup</button><span class="file">Import backup<input id="h-imp" type="file" accept=".json,application/json" aria-label="Import backup"></span><button id="h-close" type="button">Close</button></div></div></dialog>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>

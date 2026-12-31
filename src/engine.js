@@ -1,5 +1,6 @@
+/* Copyright (C) 2026 arcandra. SPDX-License-Identifier: GPL-3.0-only */
 /* ===== Calculation engine. SI base units throughout: Pa (absolute), K, m, kg/m3, Pa.s, kg/s ===== */
-const Engine = (() => {
+const arcandraEngine = (() => {
   const R = 8314.462618, T0 = 273.15, TREF = 293.15, INCH = 0.0254;
   const IF97 = /*IF97*/null;
 
@@ -249,4 +250,4 @@ const Engine = (() => {
 
   return { cISO, cAGA, eps, massFlow, solve, solveRO, roFlow, rcrit, equiv, steam, tsat, gasRho, T0, TREF };
 })();
-if (typeof module !== 'undefined') module.exports = Engine;
+if (typeof module !== 'undefined') module.exports = arcandraEngine;

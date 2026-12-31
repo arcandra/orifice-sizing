@@ -1,3 +1,4 @@
+# Copyright (C) 2026 arcandra. SPDX-License-Identifier: GPL-3.0-only
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # independent re-implementation from the published formulas, using the fluids library for C

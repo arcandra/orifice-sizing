@@ -1,3 +1,4 @@
+# Copyright (C) 2026 arcandra. SPDX-License-Identifier: GPL-3.0-only
 # Full ISO 5167 solutions against the fluids package, and steam against the iapws package
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent

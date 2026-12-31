@@ -1,3 +1,4 @@
+# Copyright (C) 2026 arcandra. SPDX-License-Identifier: GPL-3.0-only
 """Builds index.html from src/. Needs: npm install, pip install -r requirements.txt, and the Liberation Sans fonts.
 Set FONT_DIR if the fonts are not in the default Debian/Ubuntu folder."""
 import base64, io, os, re
@@ -25,7 +26,7 @@ def font(style):
 
 js = read('engine.js').replace('/*IF97*/null', read('if97.json')) + read('draw.js') + read('pages.js')
 js += read('app.js').replace('/*PIPES*/[]', read('pipes.json')).replace('/*FR*/', font('Regular')).replace('/*FB*/', font('Bold'))
-js = js.replace("if (typeof module !== 'undefined') module.exports = Engine;\n", '')
+js = js.replace("if (typeof module !== 'undefined') module.exports = arcandraEngine;\n", '')
 lib = (HERE / 'node_modules/jspdf/dist/jspdf.umd.min.js').read_text(encoding='utf8').replace('</script', '<\\/script')
 lib = re.sub(r'//# sourceMappingURL=.*', '', lib)
 page = read('page.html').replace('<!--JSPDF-->', '<script>/* jsPDF 4.2.1, MIT licence. See THIRD-PARTY-NOTICES.md */\n' + lib + '\n</script>').replace('/*CODE*/', js)

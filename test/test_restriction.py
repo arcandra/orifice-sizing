@@ -1,3 +1,4 @@
+# Copyright (C) 2026 arcandra. SPDX-License-Identifier: GPL-3.0-only
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # Independent check of the restriction orifice engine against separately written equations and the fluids package

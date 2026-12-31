@@ -1,6 +1,7 @@
+/* Copyright (C) 2026 arcandra. SPDX-License-Identifier: GPL-3.0-only */
 /* ===== Orifice drawing. One set of primitives, two outputs: SVG on screen, vector lines in the PDF ===== */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function svgPen() {
+function arcandraSvgPen() {
   const o = [], st = s => `fill="${s.fill || 'none'}" stroke="${s.stroke || 'none'}" stroke-width="${s.w || 1}"${s.dash ? ` stroke-dasharray="${s.dash.join(' ')}"` : ''}`;
   const n = v => +v.toFixed(2);
   return {
@@ -11,7 +12,7 @@ function svgPen() {
     text: (x, y, t, s = {}) => o.push(`<text x="${n(x)}" y="${n(y)}" font-size="${s.size || 12}" fill="${s.color || '#111'}" text-anchor="${s.a || 'start'}"${s.b ? ' font-weight="700"' : ''}${s.rot ? ` transform="rotate(${s.rot} ${n(x)} ${n(y)})"` : ''}>${esc(t)}</text>`)
   };
 }
-function pdfPen(doc, ox, oy, k) {
+function arcandraPdfPen(doc, ox, oy, k) {
   const X = x => ox + x * k, Y = y => oy + y * k;
   const set = s => { if (s.fill) doc.setFillColor(s.fill); if (s.stroke) { doc.setDrawColor(s.stroke); doc.setLineWidth((s.w || 1) * k); } doc.setLineDashPattern(s.dash ? s.dash.map(d => d * k) : [], 0); };
   const mode = s => s.fill && s.stroke ? 'FD' : s.fill ? 'F' : 'S';
@@ -47,7 +48,7 @@ function hatch(P, x1, y1, x2, y2, c, gap = 6) {
   }
 }
 /* m: {D,wall,d,beta,E,e (m), taps, phase, lab:{D,d,E,e,dp,p,t,flow,wall}, ok} ; view 460 x 330 */
-function drawSection(P, m) {
+function arcandraDrawSection(P, m) {
   const mm = m.D * 1000, H = Math.max(66, Math.min(166, 66 + 100 * Math.log(mm / 40) / Math.log(25))), k = H / m.D;
   const cy = m.ro ? 170 : m.phase === 'gas' ? 190 : 140, px = m.ro === 'thick' ? 200 : 218, L = 46, Rr = 404, r = H / 2, w = Math.max(5, Math.min(24, m.wall * k));
   const E = Math.max(9, Math.min(m.ro === 'thick' ? 60 : 20, m.E * k)), ed = m.ro === 'thick' ? E : Math.max(2.5, E * Math.min(1, m.e / m.E)), rb = r * Math.min(.98, m.beta);
@@ -117,7 +118,7 @@ function drawSection(P, m) {
   P.text(8, up ? yb + 15 : 322, 'Pipe wall ' + m.lab.wall, { size: 11.5, color: DIM });
 }
 /* front view from upstream with the stamped tab handle and its enlarged callout, 300 x 330 */
-function drawFront(P, m) {
+function arcandraDrawFront(P, m) {
   const cx = 108, cy = 205, mm = m.D * 1000, R = Math.max(62, Math.min(90, 62 + 30 * Math.log(mm / 40) / Math.log(25))), rp = R * .74, rb = rp * Math.min(.98, m.beta), hb = cy - R * .9;
   // brushed stainless steel: narrow vertical bands, shared by the disc and the handle so that they join without a seam
   const nk = cy - Math.sqrt(R * R - 25 * 25);
@@ -152,7 +153,7 @@ function drawFront(P, m) {
 }
 
 /* static pressure along the pipe, W x H. c: {p1, pmin, p2, plate, drop, loss: numbers and labels in the user's unit, pv} */
-function drawCurve(P, c, W, H) {
+function arcandraDrawCurve(P, c, W, H) {
   const l = 58, r = W - 12, t = 40, b = H - 48, X = q => l + (q + 2) / 10 * (r - l); // -2 D to 8 D
   P.poly([[l, t], [r, t], [r, b], [l, b]], { fill: '#ffffff', stroke: '#8d96a3', w: .8 });
   const xs = [-2, 0, .5, 6, 8].map(X); P.poly([[xs[1], t], [xs[3], t], [xs[3], b], [xs[1], b]], { fill: '#f3f6fb' });
