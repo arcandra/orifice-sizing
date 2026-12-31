@@ -1,0 +1,8 @@
+{
+  "name": "orifice-plate-sizing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orifice plate sizing calculator in one HTML file",
+  "scripts": { "build": "python3 build.py" },
+  "devDependencies": { "jspdf": "4.2.1" }
+}

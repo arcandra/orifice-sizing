@@ -1,0 +1,5 @@
+fonttools
+# for the tests only
+fluids
+iapws
+scipy

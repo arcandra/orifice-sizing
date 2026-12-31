@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orifice Plate Sizing Sheet</title>
+<meta name="description" content="Orifice plate sizing calculator for flow orifices to ISO 5167 and AGA 3, and for restriction orifices.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--face:#dedbd3;--panel:#efede7;--edge:#a9a598;--navy:#17376e;--ink:#15181d;--in:#fffbd0;--sel:#17376e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--face);color:var(--ink);font:14px/1.35 Tahoma,"Segoe UI",Verdana,"DejaVu Sans",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{max-width:1500px;margin:auto;padding:10px 12px 0}
+header{background:var(--navy);color:#fff;padding:7px 14px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:16px;margin:0}header small{font-size:13px;opacity:.9}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 10px;border:1px solid var(--edge);border-top:0;background:var(--panel)}
+nav{display:flex;gap:3px;margin-top:10px;border-bottom:1px solid var(--edge);padding:0 6px}nav a{color:var(--ink);text-decoration:none;background:#cfccc3;border:1px solid var(--edge);border-bottom:0;border-radius:4px 4px 0 0;padding:6px 16px}nav a[aria-current]{background:var(--panel);font-weight:700;color:var(--navy);margin-bottom:-1px;padding-bottom:7px}
+#v-param,#v-std{display:grid;gap:10px;line-height:1.5}#v-param h2,#v-std h2{font-size:15px;margin:14px 0 5px;color:var(--navy)}#v-param p,#v-std p{margin:5px 0;max-width:100ch}
+.ref td,.ref th{text-align:left;vertical-align:top;padding:5px 8px}.ref th[scope=row]{font-weight:700}.ref .sy{width:90px;color:var(--navy);font-weight:700}.ref:not(.cmp) th[scope=row]{width:210px}.ref .now{width:200px;color:var(--navy);font-weight:700}.cmp th[scope=row]{width:190px}.cmp td{width:40%}
+.eq{margin:4px 0}.eq div{display:grid;grid-template-columns:210px 1fr;gap:4px 10px;padding:6px 8px;background:#fff;border:1px solid #c5c8ce;margin-top:-1px}.eq dt{font-weight:700}.eq dd{margin:0}.f{background:#fff;border:1px solid #c5c8ce;padding:8px 10px;max-width:none!important;line-height:2}sub,sup{line-height:0}
+.bar button,dialog button,.file,#toast button{background:linear-gradient(#fff,#e4e1d8);border:1px solid #8c887b;border-radius:3px;padding:5px 14px;min-height:32px;cursor:pointer}
+.bar button:active,dialog button:active,.file:active,#toast button:active,#hl button:active{background:var(--navy);color:#fff;border-color:var(--navy)}
+button,.file{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #d9822b;outline-offset:1px}
+#units{margin-left:auto;display:flex;gap:6px;align-items:center}
+main{padding:10px 12px 24px;max-width:1500px;margin:auto}
+fieldset{border:1px solid var(--edge);background:var(--panel);margin:0;padding:4px 10px 10px;box-shadow:inset 1px 1px 0 #fff}
+legend{color:var(--navy);font-weight:700;padding:0 5px}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto auto;grid-auto-flow:column;gap:4px 14px}
+.hd .nt{grid-column:3;grid-row:1/3;display:flex;flex-direction:column}.hd .nt textarea{flex:1;resize:none;min-height:60px}.hd label{display:block;font-size:13px}.hd input{width:100%}
+input:not([type=radio]):not([type=file]),select,textarea{border:1px solid #7f8794;background:#fff;border-radius:2px;padding:3px 6px;height:28px;width:100%}
+.cols{display:grid;grid-template-columns:minmax(374px,1fr) minmax(374px,1fr) minmax(400px,1.6fr);gap:10px;margin-top:10px;align-items:start}
+.col{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 104px;gap:6px;align-items:center;padding:2px 0}
+.row .lb i{font-style:normal;color:#666;font-size:13px}.row .wide{grid-column:2/4}.row input{text-align:right}.row input.wide{text-align:left}
+#form input:not([type=radio]),#form textarea,#form select.wide{background:var(--in)}#form .auto input{background:#fff;color:var(--navy)}.key input{font-weight:700;border-color:var(--navy)!important}
+#form .bad input{background:#ffe3df;border-color:#b3261e!important}
+.seg{grid-column:2/4;display:flex;border:1px solid #7f8794;border-radius:2px;overflow:hidden;background:#fff}
+#g-basis .row:has(.seg),#r-ss{grid-template-columns:84px 1fr}#g-basis .seg,#r-ss .seg{grid-column:2}
+.seg label{flex:1 1 auto;cursor:pointer;text-align:center;border-left:1px solid #b9bec7}.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg span{display:grid;place-items:center;padding:4px 5px;min-height:26px;height:100%}
+.seg input:checked+span{background:var(--sel);color:#fff}.seg input:focus-visible+span{outline:2px solid #d9822b;outline-offset:-3px}
+.pic{display:grid;grid-template-columns:460fr 300fr;background:#fff;border:1px solid var(--edge);align-items:center}
+.pic svg{display:block;width:100%;height:auto;font-family:inherit}
+.cap{font-size:13px;color:#444;margin:5px 0 0}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #c5c8ce;padding:3px 7px;text-align:right;font-variant-numeric:tabular-nums}
+th[scope=row]{text-align:left;font-weight:400}thead th{background:#dfe5ee}#res td{color:var(--navy);font-weight:700}#res td{white-space:nowrap}#res .k td{font-size:17px}
+#flows{margin-top:8px}
+.stat{display:inline-block;padding:2px 9px;border-radius:2px;font-weight:700;color:#fff;background:#666}.stat.pass{background:#1d6b34}.stat.warn{background:#8a5300}.stat.fail{background:#b3261e}
+#err{background:#ffe3df;border:1px solid #b3261e;color:#7d1710;padding:8px 10px;margin:4px 0}
+#chk{list-style:none;margin:6px 0 0;padding:0}#chk li{display:grid;grid-template-columns:62px 1fr;gap:6px;padding:3px 0;border-top:1px solid #d5d2c9}
+.pass b{color:#1d6b34}.warn b{color:#8a5300}.fail b{color:#b3261e}.info b{color:#444}
+#ex{background:#e6edf8;border:1px solid #8fa6cf;padding:5px 10px;margin:0 0 10px}
+#key{display:none}#key.off{display:none!important}
+dialog{border:1px solid var(--navy);padding:0;width:min(640px,calc(100vw - 20px));max-height:86vh;background:var(--panel);color:inherit}dialog::backdrop{background:#0006}
+dialog h2{margin:0;background:var(--navy);color:#fff;font-size:16px;padding:8px 12px}.db{padding:12px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.file{display:inline-flex;align-items:center;position:relative}.file:has(:focus-visible){outline:2px solid #d9822b;outline-offset:1px}.bar .file{min-height:32px}.file input{height:100%!important;position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#hl{list-style:none;margin:10px 0 0;padding:0;background:#fff;border:1px solid var(--edge);max-height:48vh;overflow:auto}#hl li{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid #d9dbe0}
+#hl .open{flex:1;text-align:left;border:0;background:none;padding:2px 4px}#hl .open:active span{color:#fff}#hl span{display:block}#hl .rv{display:inline;color:#444}#hl .mt{font-size:13px;color:#444}.empty{color:#444;padding:16px!important}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#20242b;color:#fff;padding:9px 14px;border-radius:4px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9}#toast button{color:#15181d}
+@media(max-width:1180px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-column:1/3;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.c3{grid-column:1}.c3{grid-template-columns:minmax(0,1fr)}.hd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}.hd .nt{grid-column:1/3;grid-row:3}.hd .nt textarea{min-height:90px;height:90px}main{padding:8px 8px 84px}
+input:not([type=radio]):not([type=file]),select,textarea{font-size:16px;height:44px}.seg span{min-height:44px}.bar button,dialog button,.file,.bar .file{min-height:44px}
+.row{grid-template-columns:minmax(0,1fr) 98px 98px}#units{margin-left:0}.pic{grid-template-columns:1fr}.top{padding:0}header{padding:8px 10px}nav{padding:0 8px}nav a{padding:11px 10px;flex:1;text-align:center}nav a[aria-current]{padding-bottom:12px}.ref thead{display:none}.ref tr{display:block;border:1px solid #c5c8ce;margin-bottom:8px}.ref td,.ref th,.ref .sy,.ref .now,.cmp td,.cmp th[scope=row],.ref:not(.cmp) th[scope=row]{display:block;width:auto;border:0}.ref .now::before{content:"Current value: "}.cmp td::before{content:attr(data-l) ": ";font-weight:700}.eq div{grid-template-columns:1fr}.pic #front{max-width:330px;margin:auto}
+#key{display:flex;position:fixed;inset:auto 0 0 0;background:var(--navy);color:#fff;padding:9px 12px;gap:12px;justify-content:space-between;align-items:center;font-weight:700;z-index:5}#toast{bottom:62px}}
+</style>
+</head>
+<body>
+<div class="top"><header><h1>Orifice Plate Sizing Sheet</h1><small id="recinfo"></small></header>
+<div class="bar"><button id="b-new" type="button">New</button><span class="file">Open<input id="b-open" type="file" accept=".json,application/json" aria-label="Open a saved calculation file"></span><button id="b-save" type="button">Save calculation</button><button id="b-hist" type="button">History<span id="hn"></span></button><button id="b-print" type="button">Print to PDF</button><span id="units">Units <button type="button" data-sys="SI">SI</button><button type="button" data-sys="US">US</button></span></div>
+<nav aria-label="Pages"><a id="n-calc" href="#calculation">Calculation</a><a id="n-param" href="#parameters">Parameters</a><a id="n-std" href="#standards">Standards</a></nav></div>
+<main><div id="v-calc"><form id="form" autocomplete="off">
+<p id="ex">Example values are loaded. Type over them, or press New for an empty sheet.</p>
+<fieldset><legend>Identification</legend><div class="hd">
+<label>Tag Number<input id="tag" maxlength="40"></label><label>Service<input id="service" maxlength="80"></label><label>Sizing by<input id="by" maxlength="40"></label><label>Date<input id="date" type="date"></label><label class="nt">Notes<textarea id="notes" maxlength="400"></textarea></label></div></fieldset>
+<div class="cols">
+<div class="col"><fieldset><legend>Calculation basis</legend><div id="g-basis"></div></fieldset><fieldset><legend>Process conditions</legend><div id="g-process"></div></fieldset><fieldset><legend>Fluid properties</legend><div id="g-fluidp"></div></fieldset></div>
+<div class="col"><fieldset><legend>Pipe and orifice plate</legend><div id="g-pipe"></div></fieldset><fieldset><legend>Results at maximum flow</legend><div id="err" role="alert"></div><div id="resbox"><table id="res"></table></div></fieldset></div>
+<div class="col c3"><fieldset><legend>Orifice plate</legend><div class="pic"><svg id="sec" viewBox="0 0 460 330" role="img"></svg><svg id="front" viewBox="0 0 300 330" role="img" aria-label="Upstream view of the orifice plate with the stamped tab handle, and the stamp text enlarged beside it"></svg></div><p class="cap" id="piccap">Bore, pipe and wall are drawn in proportion. Plate thickness is enlarged. Tap direction is for a horizontal pipe.</p></fieldset>
+<fieldset><legend>Pressure along the pipe</legend><div class="pic" id="pc-box" style="display:block"><svg id="crv" viewBox="0 0 760 290" role="img"></svg></div><p class="cap"><span id="crvcap"></span> The curve between the marked points shows the typical shape, and its position along the pipe is approximate. The pressure scale does not start at zero.</p></fieldset>
+<fieldset><legend>Performance and limits</legend><span class="stat"></span><table id="flows"></table><ul id="chk"></ul><p class="cap">Not checked: upstream straight lengths, pipe roughness, plate bending and the pressure rating of the flange class. Verify these against the standard.</p></fieldset></div>
+</div></form></div><div id="v-param" hidden></div><div id="v-std" hidden></div></main>
+<div id="key"><span id="kv"></span><span id="kb"></span><span class="stat"></span></div>
+<dialog id="hist" aria-labelledby="ht"><h2 id="ht">Calculation history</h2><div class="db"><input id="q" type="search" placeholder="Search tag, service, name or date" aria-label="Search history"><ul id="hl"></ul><p class="cap" id="where"></p><div class="tools"><button id="h-exp" type="button">Export backup</button><span class="file">Import backup<input id="h-imp" type="file" accept=".json,application/json" aria-label="Import backup"></span><button id="h-close" type="button">Close</button></div></div></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
+<!--JSPDF-->
+<script>
+/*CODE*/
+</script>
+</body>
+</html>
